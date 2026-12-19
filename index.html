@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCHOOL QUEST - Học mà chơi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5ff;
+      color: #24324a;
+    }
+    header {
+      background: #193b75;
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 30px; }
+    header p { margin-bottom: 0; }
+    main {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 18px #00000012;
+    }
+    .panel h2 { color: #193b75; }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 25px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 22px;
+      background: #2468d5;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button.secondary { background: #16866c; }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏆 SCHOOL QUEST</h1>
+    <p>Học mà chơi - Chinh phục tri thức</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Chào mừng đến với SCHOOL QUEST!</h2>
+      <p>
+        Nền tảng trò chơi ôn tập kiến thức dành cho học sinh
+        Trường TH và THCS Bình Thuận.
+      </p>
+      <p>Khám phá thử thách, tích lũy điểm thưởng và chinh phục các chặng học tập!</p>
+
+      <div class="buttons">
+        <button onclick="alert('Chức năng học sinh sẽ được triển khai ở bước tiếp theo!')">
+          🎮 Học sinh
+        </button>
+        <button class="secondary" onclick="alert('Chức năng giáo viên sẽ được triển khai ở bước tiếp theo!')">
+          👩‍🏫 Giáo viên
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    SCHOOL QUEST - Educational Games for Students
+  </footer>
+</body>
+</html>
