@@ -1,90 +1,166 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCHOOL QUEST - Học mà chơi</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5ff;
-      color: #24324a;
-    }
-    header {
-      background: #193b75;
-      color: white;
-      padding: 22px 16px;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 30px; }
-    header p { margin-bottom: 0; }
-    main {
-      max-width: 850px;
-      margin: 35px auto;
-      padding: 20px;
-    }
-    .panel {
-      background: white;
-      padding: 28px;
-      border-radius: 16px;
-      text-align: center;
-      box-shadow: 0 4px 18px #00000012;
-    }
-    .panel h2 { color: #193b75; }
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 25px;
-    }
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 14px 22px;
-      background: #2468d5;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    button.secondary { background: #16866c; }
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #64748b;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCHOOL QUEST</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3ff;color:#24324a}
+header{background:#193b75;color:white;text-align:center;padding:24px 12px}
+header h1{margin:0;font-size:30px}
+main{max-width:850px;margin:28px auto;padding:15px}
+.panel{background:white;padding:25px 20px;border-radius:16px;box-shadow:0 4px 16px #0001}
+h2{color:#193b75}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+button{border:0;border-radius:10px;padding:13px 20px;background:#2468d5;color:white;font-size:16px;cursor:pointer}
+button.green{background:#16866c}
+button.gray{background:#64748b}
+button:disabled{opacity:.5}
+input,select{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+label{font-weight:bold}
+.screen{display:none}
+.screen.active{display:block}
+.menu-item{background:#f1f5ff;padding:15px;border-radius:10px;margin:10px 0}
+footer{text-align:center;color:#64748b;padding:20px}
+</style>
 </head>
 <body>
-  <header>
-    <h1>🏆 SCHOOL QUEST</h1>
-    <p>Học mà chơi - Chinh phục tri thức</p>
-  </header>
 
-  <main>
-    <section class="panel">
-      <h2>Chào mừng đến với SCHOOL QUEST!</h2>
-      <p>
-        Nền tảng trò chơi ôn tập kiến thức dành cho học sinh
-        Trường TH và THCS Bình Thuận.
-      </p>
-      <p>Khám phá thử thách, tích lũy điểm thưởng và chinh phục các chặng học tập!</p>
+<header>
+<h1>🏆 SCHOOL QUEST</h1>
+<p>Học mà chơi - Chinh phục tri thức</p>
+</header>
 
-      <div class="buttons">
-        <button onclick="alert('Chức năng học sinh sẽ được triển khai ở bước tiếp theo!')">
-          🎮 Học sinh
-        </button>
-        <button class="secondary" onclick="alert('Chức năng giáo viên sẽ được triển khai ở bước tiếp theo!')">
-          👩‍🏫 Giáo viên
-        </button>
-      </div>
-    </section>
-  </main>
+<main>
 
-  <footer>
-    SCHOOL QUEST - Educational Games for Students
-  </footer>
+<section id="home" class="screen active">
+<div class="panel" style="text-align:center">
+<h2>Chào mừng đến với SCHOOL QUEST!</h2>
+<p>Nền tảng trò chơi ôn tập kiến thức dành cho học sinh Trường TH và THCS Bình Thuận.</p>
+<p>Khám phá thử thách, tích lũy điểm thưởng và chinh phục các chặng học tập!</p>
+<div class="buttons">
+<button onclick="showScreen('student')">🎮 Học sinh</button>
+<button class="green" onclick="showScreen('teacher')">👩‍🏫 Giáo viên</button>
+</div>
+</div>
+</section>
+
+<section id="student" class="screen">
+<div class="panel">
+<h2>🎮 KHU VỰC HỌC SINH</h2>
+<p>Điền thông tin để chuẩn bị tham gia thử thách.</p>
+
+<label>Họ và tên</label>
+<input id="studentName" placeholder="Nhập họ và tên">
+
+<label>Khối</label>
+<select id="grade" onchange="updateClasses()">
+<option value="">-- Chọn khối --</option>
+<option value="6">Khối 6</option>
+<option value="7">Khối 7</option>
+<option value="8">Khối 8</option>
+<option value="9">Khối 9</option>
+</select>
+
+<label>Lớp</label>
+<select id="className">
+<option value="">-- Chọn lớp --</option>
+</select>
+
+<label>Mã phòng chơi</label>
+<input id="roomCode" placeholder="Nhập mã phòng do giáo viên cung cấp">
+
+<div class="buttons">
+<button onclick="studentContinue()">Vào trò chơi</button>
+<button class="gray" onclick="showScreen('home')">Quay lại</button>
+</div>
+<p id="studentMessage" style="color:#c0392b"></p>
+</div>
+</section>
+
+<section id="teacher" class="screen">
+<div class="panel">
+<h2>👩‍🏫 KHU VỰC GIÁO VIÊN</h2>
+<p>Chào mừng thầy cô đến với hệ thống quản lý trò chơi SCHOOL QUEST.</p>
+
+<div class="menu-item">
+<strong>📚 Ngân hàng câu hỏi</strong>
+<p>Tạo, chỉnh sửa và quản lý câu hỏi theo môn học, khối lớp.</p>
+</div>
+<div class="menu-item">
+<strong>🎯 Tạo phòng chơi</strong>
+<p>Thiết lập bộ câu hỏi và tổ chức thử thách cho học sinh.</p>
+</div>
+<div class="menu-item">
+<strong>📊 Kết quả học tập</strong>
+<p>Theo dõi điểm số, kết quả cá nhân và thi đua theo đội.</p>
+</div>
+<div class="menu-item">
+<strong>🤖 Trợ lý AI giáo viên</strong>
+<p>Hỗ trợ xây dựng câu hỏi ôn tập.</p>
+</div>
+
+<p style="color:#b45309;font-size:14px">
+Đây là màn hình giới thiệu chức năng. Phần quản lý thực tế sẽ được triển khai ở các bước tiếp theo.
+</p>
+<div class="buttons">
+<button class="gray" onclick="showScreen('home')">Quay lại trang chủ</button>
+</div>
+</div>
+</section>
+
+<section id="waiting" class="screen">
+<div class="panel" style="text-align:center">
+<h2>🎮 ĐÃ TIẾP NHẬN THÔNG TIN</h2>
+<p id="welcomeStudent"></p>
+<p>Giao diện vào phòng chơi đã sẵn sàng.</p>
+<p>Chức năng kiểm tra mã phòng và bắt đầu trò chơi sẽ được kết nối ở bước tiếp theo.</p>
+<button class="gray" onclick="showScreen('student')">Quay lại</button>
+</div>
+</section>
+
+</main>
+
+<footer>
+SCHOOL QUEST - Educational Games for Students
+</footer>
+
+<script>
+function showScreen(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function updateClasses(){
+const grade=document.getElementById('grade').value;
+const classSelect=document.getElementById('className');
+classSelect.innerHTML='<option value="">-- Chọn lớp --</option>';
+if(!grade)return;
+['A','B','C'].forEach(letter=>{
+const option=document.createElement('option');
+option.value=grade+letter;
+option.textContent=grade+letter;
+classSelect.appendChild(option);
+});
+}
+
+function studentContinue(){
+const name=document.getElementById('studentName').value.trim();
+const grade=document.getElementById('grade').value;
+const className=document.getElementById('className').value;
+const code=document.getElementById('roomCode').value.trim();
+const message=document.getElementById('studentMessage');
+
+if(!name||!grade||!className||!code){
+message.textContent='Vui lòng điền đầy đủ thông tin trước khi tiếp tục.';
+return;
+}
+message.textContent='';
+document.getElementById('welcomeStudent').textContent=
+'Xin chào '+name+' - Lớp '+className+'. Mã phòng: '+code;
+showScreen('waiting');
+}
+</script>
 </body>
 </html>
