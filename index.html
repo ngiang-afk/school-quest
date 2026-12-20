@@ -2,328 +2,331 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SCHOOL QUEST V06</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCHOOL QUEST - V07</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#eef3ff;color:#24324a}
-header{background:#193b75;color:white;text-align:center;padding:22px 12px}
-header h1{margin:0;font-size:29px}
-main{max-width:850px;margin:25px auto;padding:15px}
-.panel{background:white;padding:24px 20px;border-radius:16px;box-shadow:0 4px 16px #0001}
-h2{color:#193b75}
-.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-button{border:0;border-radius:9px;padding:13px 19px;background:#2468d5;color:white;font-size:16px;cursor:pointer}
-button.green{background:#16866c}
-button.gray{background:#64748b}
-button:disabled{opacity:.45;cursor:not-allowed}
-input,select{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
-label{font-weight:bold}
-.screen{display:none}
-.screen.active{display:block}
-.menu-item,.stage{background:#f1f5ff;padding:15px;border-radius:10px;margin:10px 0}
-.stage.locked{opacity:.45}
-.option{display:block;width:100%;text-align:left;background:#f1f5ff;color:#24324a;border:2px solid transparent;margin:9px 0}
-.option.selected{border-color:#2468d5;background:#e0ebff}
-.option.correct{background:#d8f5e4;border-color:#16866c}
-.option.wrong{background:#ffe2e2;border-color:#dc2626}
-.info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eaf1ff;padding:12px;border-radius:10px}
-#feedback{font-weight:bold;margin:15px 0;min-height:24px}
-.progress{height:9px;background:#e2e8f0;border-radius:10px;overflow:hidden}
-.progress div{height:100%;background:#16866c;width:0}
-footer{text-align:center;color:#64748b;padding:20px}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+header{background:#173b70;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.panel{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 14px #0000000c}
+h2{margin-top:0;color:#173b70}
+button{border:0;border-radius:9px;padding:12px 17px;background:#1769aa;color:white;font-weight:bold;cursor:pointer;margin:5px 3px}
+button.secondary{background:#64748b}
+button.danger{background:#c0392b}
+button.success{background:#16834b}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+textarea{min-height:75px}
+label{font-weight:bold;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.hidden{display:none!important}
+.item{border:1px solid #dbe3ee;border-radius:10px;padding:13px;margin:10px 0}
+.item small{color:#64748b}
+.option{display:block;width:100%;text-align:left;background:#eaf2fb;color:#173b70;margin:8px 0}
+.option:hover{background:#d6e8fa}
+.feedback{padding:13px;border-radius:9px;background:#eff6ff;margin:12px 0}
+.tag{display:inline-block;background:#e0edff;color:#174477;border-radius:20px;padding:5px 10px;font-size:12px;margin:3px}
+footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header h1{font-size:23px}.panel{padding:16px}}
 </style>
 </head>
 <body>
 <header>
 <h1>🏆 SCHOOL QUEST</h1>
-<p>Học mà chơi - Chinh phục tri thức</p>
+<p>Hành trình chinh phục tri thức</p>
+<small>Phiên bản V07 – Teacher Dashboard</small>
 </header>
 
 <main>
-
-<section id="home" class="screen active">
-<div class="panel" style="text-align:center">
+<section id="home" class="panel">
 <h2>Chào mừng đến với SCHOOL QUEST!</h2>
-<p>Nền tảng trò chơi ôn tập kiến thức dành cho học sinh Trường TH và THCS Bình Thuận.</p>
-<p>Khám phá thử thách, tích lũy điểm thưởng và chinh phục các chặng học tập!</p>
-<div class="buttons">
-<button onclick="showScreen('student')">🎮 Học sinh</button>
-<button class="green" onclick="showScreen('teacher')">👩‍🏫 Giáo viên</button>
-</div>
-</div>
+<p>Hệ thống game ôn tập dành cho học sinh THCS.</p>
+<button onclick="show('student')">🎮 Khu vực học sinh</button>
+<button class="secondary" onclick="show('teacher')">📚 Khu vực giáo viên</button>
 </section>
 
-<section id="student" class="screen">
-<div class="panel">
-<h2>🎮 KHU VỰC HỌC SINH</h2>
-<p>Điền thông tin để chuẩn bị tham gia thử thách.</p>
-<label>Họ và tên</label>
-<input id="studentName" placeholder="Nhập họ và tên">
-<label>Khối</label>
+<section id="student" class="panel hidden">
+<h2>🎮 Thông tin học sinh</h2>
+<label>Họ tên (dùng tên thử nghiệm khi kiểm tra)</label>
+<input id="studentName" placeholder="Nhập họ tên">
+<div class="grid">
+<div><label>Khối</label>
 <select id="grade" onchange="updateClasses()">
-<option value="">-- Chọn khối --</option>
-<option value="6">Khối 6</option>
-<option value="7">Khối 7</option>
-<option value="8">Khối 8</option>
-<option value="9">Khối 9</option>
-</select>
-<label>Lớp</label>
-<select id="className">
-<option value="">-- Chọn lớp --</option>
-</select>
-<label>Mã phòng chơi</label>
-<input id="roomCode" placeholder="Nhập mã phòng">
-<div class="buttons">
-<button onclick="studentContinue()">Vào trò chơi</button>
-<button class="gray" onclick="showScreen('home')">Quay lại</button>
+<option value="6">Khối 6</option><option value="7">Khối 7</option>
+<option value="8">Khối 8</option><option value="9">Khối 9</option>
+</select></div>
+<div><label>Lớp</label><select id="className"></select></div>
 </div>
-<p id="studentMessage" style="color:#c0392b"></p>
-</div>
-</section>
-
-<section id="waiting" class="screen">
-<div class="panel" style="text-align:center">
-<h2>🎮 ĐÃ TIẾP NHẬN THÔNG TIN</h2>
-<p id="welcomeStudent"></p>
-<p>Hãy sẵn sàng chinh phục các thử thách!</p>
-<div class="buttons">
+<label>Môn học</label>
+<select id="subject">
+<option>Tiếng Anh</option><option>Toán</option><option>Ngữ văn</option>
+<option>Khoa học tự nhiên</option><option>Lịch sử và Địa lý</option>
+<option>Tin học</option><option>GDCD / GDKT&PL</option>
+<option>Công nghệ</option><option>Giáo dục thể chất</option>
+<option>Nghệ thuật</option><option>Hoạt động trải nghiệm</option>
+</select>
+<label>Mã phòng (có thể để trống trong bản thử nghiệm)</label>
+<input id="room" placeholder="Ví dụ: TEST01">
 <button onclick="startGame()">Bắt đầu chơi 🚀</button>
-<button class="gray" onclick="showScreen('student')">Quay lại</button>
-</div>
-</div>
+<button class="secondary" onclick="show('home')">Quay lại</button>
 </section>
 
-<section id="game" class="screen">
-<div class="panel">
-<h2 id="stageTitle">CHẶNG 1: KHỞI ĐỘNG</h2>
-<div class="info">
-<strong id="questionNumber">Câu 1/3</strong>
-<strong>⭐ Điểm: <span id="score">0</span></strong>
-</div>
-<p style="margin-top:18px">Tiến độ chặng</p>
-<div class="progress"><div id="progressBar"></div></div>
-<h3 id="questionText"></h3>
-<div id="options"></div>
-<p id="feedback"></p>
-<div class="buttons">
-<button id="checkButton" onclick="checkAnswer()" disabled>Kiểm tra đáp án</button>
-<button id="nextButton" onclick="nextQuestion()" hidden>Câu tiếp theo →</button>
-</div>
-</div>
+<section id="game" class="panel hidden">
+<div id="gameInfo"></div>
+<div id="questionArea"></div>
+<div id="feedback"></div>
+<div id="gameControls"></div>
 </section>
 
-<section id="stages" class="screen">
-<div class="panel">
-<h2>🏆 HÀNH TRÌNH CHINH PHỤC</h2>
-<p id="stageMessage"></p>
-<div id="stageList"></div>
-<div class="buttons">
-<button onclick="openStage(0)" id="replayButton">Chơi chặng 1</button>
-<button class="gray" onclick="showScreen('home')">Trang chủ</button>
-</div>
-</div>
+<section id="stages" class="panel hidden">
+<h2>🗺️ Hành trình chinh phục</h2>
+<div id="stageInfo"></div>
+<div id="stageButtons"></div>
+<button class="secondary" onclick="show('home')">Về trang chủ</button>
 </section>
 
-<section id="teacher" class="screen">
-<div class="panel">
-<h2>👩‍🏫 KHU VỰC GIÁO VIÊN</h2>
-<div class="menu-item"><strong>📚 Ngân hàng câu hỏi</strong><p>Quản lý câu hỏi theo môn học và khối lớp.</p></div>
-<div class="menu-item"><strong>🎯 Tạo phòng chơi</strong><p>Thiết lập bộ câu hỏi và tổ chức thử thách.</p></div>
-<div class="menu-item"><strong>📊 Kết quả học tập</strong><p>Theo dõi kết quả cá nhân và đội.</p></div>
-<div class="menu-item"><strong>🤖 Trợ lý AI</strong><p>Hỗ trợ giáo viên xây dựng câu hỏi.</p></div>
-<p style="color:#b45309">Các chức năng quản lý thực tế sẽ được triển khai ở bước tiếp theo.</p>
-<button class="gray" onclick="showScreen('home')">Quay lại trang chủ</button>
+<section id="teacher" class="panel hidden">
+<h2>📚 Khu vực giáo viên</h2>
+<p>Quản lý ngân hàng câu hỏi của SCHOOL QUEST.</p>
+<div class="grid">
+<div><label>Lọc theo khối</label>
+<select id="filterGrade" onchange="renderQuestions()">
+<option value="">Tất cả khối</option>
+<option value="6">Khối 6</option><option value="7">Khối 7</option>
+<option value="8">Khối 8</option><option value="9">Khối 9</option>
+</select></div>
+<div><label>Lọc theo môn</label>
+<select id="filterSubject" onchange="renderQuestions()">
+<option value="">Tất cả môn</option>
+<option>Tiếng Anh</option><option>Toán</option><option>Ngữ văn</option>
+<option>Khoa học tự nhiên</option><option>Lịch sử và Địa lý</option>
+<option>Tin học</option><option>GDCD / GDKT&PL</option>
+<option>Công nghệ</option><option>Giáo dục thể chất</option>
+<option>Nghệ thuật</option><option>Hoạt động trải nghiệm</option>
+</select></div>
 </div>
+<button onclick="newQuestion()">＋ Tạo câu hỏi</button>
+<button class="secondary" onclick="exportQuestions()">⬇ Xuất dữ liệu</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">⬆ Nhập dữ liệu</button>
+<input id="importFile" type="file" accept=".json" class="hidden" onchange="importQuestions(event)">
+<div id="questionForm" class="hidden item">
+<h3 id="formTitle">Tạo câu hỏi mới</h3>
+<input id="editId" type="hidden">
+<div class="grid">
+<div><label>Khối</label><select id="qGrade">
+<option value="6">Khối 6</option><option value="7">Khối 7</option>
+<option value="8">Khối 8</option><option value="9">Khối 9</option>
+</select></div>
+<div><label>Môn học</label><select id="qSubject">
+<option>Tiếng Anh</option><option>Toán</option><option>Ngữ văn</option>
+<option>Khoa học tự nhiên</option><option>Lịch sử và Địa lý</option>
+<option>Tin học</option><option>GDCD / GDKT&PL</option>
+<option>Công nghệ</option><option>Giáo dục thể chất</option>
+<option>Nghệ thuật</option><option>Hoạt động trải nghiệm</option>
+</select></div>
+</div>
+<label>Chặng</label>
+<select id="qStage">
+<option value="1">Chặng 1 – Khởi động</option>
+<option value="2">Chặng 2 – Tăng tốc</option>
+<option value="3">Chặng 3 – Chinh phục</option>
+</select>
+<label>Nội dung câu hỏi</label>
+<textarea id="qText" placeholder="Nhập nội dung câu hỏi"></textarea>
+<div class="grid">
+<div><label>Phương án A</label><input id="qA"></div>
+<div><label>Phương án B</label><input id="qB"></div>
+<div><label>Phương án C</label><input id="qC"></div>
+<div><label>Phương án D</label><input id="qD"></div>
+</div>
+<label>Đáp án đúng</label>
+<select id="qCorrect">
+<option value="0">A</option><option value="1">B</option>
+<option value="2">C</option><option value="3">D</option>
+</select>
+<label>Giải thích đáp án</label>
+<textarea id="qExplain" placeholder="Giải thích ngắn gọn"></textarea>
+<button class="success" onclick="saveQuestion()">Lưu câu hỏi</button>
+<button class="secondary" onclick="closeForm()">Hủy</button>
+</div>
+<h3>Ngân hàng câu hỏi</h3>
+<div id="questionList"></div>
+<button class="secondary" onclick="show('home')">Về trang chủ</button>
 </section>
-
 </main>
-
-<footer>SCHOOL QUEST - Educational Games for Students</footer>
+<footer>SCHOOL QUEST – Bản thử nghiệm V07</footer>
 
 <script>
-const stages = [
-{
-title:"CHẶNG 1: KHỞI ĐỘNG",
-questions:[
-{q:"Thủ đô của Việt Nam là thành phố nào?",a:["Hải Phòng","Hà Nội","Đà Nẵng","Huế"],correct:1,ex:"Hà Nội là thủ đô của Việt Nam."},
-{q:"Một tuần có bao nhiêu ngày?",a:["5 ngày","6 ngày","7 ngày","8 ngày"],correct:2,ex:"Một tuần có 7 ngày."},
-{q:"Kết quả của 8 × 7 là bao nhiêu?",a:["54","56","64","48"],correct:1,ex:"8 nhân 7 bằng 56."}
-]
-},
-{
-title:"CHẶNG 2: TĂNG TỐC",
-questions:[
-{q:"Hành tinh nào gần Mặt Trời nhất?",a:["Sao Kim","Sao Hỏa","Sao Thủy","Trái Đất"],correct:2,ex:"Sao Thủy là hành tinh gần Mặt Trời nhất."},
-{q:"Nước sôi ở khoảng bao nhiêu độ C trong điều kiện áp suất tiêu chuẩn?",a:["50°C","80°C","100°C","120°C"],correct:2,ex:"Nước sôi ở khoảng 100°C ở áp suất tiêu chuẩn."},
-{q:"Từ nào sau đây là động từ tiếng Anh?",a:["Beautiful","Run","Happy","Blue"],correct:1,ex:"Run có nghĩa là chạy, là một động từ."}
-]
-},
-{
-title:"CHẶNG 3: CHINH PHỤC",
-questions:[
-{q:"Đại dương lớn nhất trên Trái Đất là gì?",a:["Đại Tây Dương","Ấn Độ Dương","Bắc Băng Dương","Thái Bình Dương"],correct:3,ex:"Thái Bình Dương là đại dương lớn nhất."},
-{q:"Phân số nào bằng 1/2?",a:["2/3","3/6","3/4","4/5"],correct:1,ex:"3/6 rút gọn bằng 1/2."},
-{q:"Quá khứ của động từ tiếng Anh 'go' là gì?",a:["Goed","Gone","Went","Going"],correct:2,ex:"Quá khứ đơn của go là went."}
-]
-}
+const DB_KEY="schoolQuestQuestionsV07";
+let questions=JSON.parse(localStorage.getItem(DB_KEY)||"[]");
+let student={},score=0,stage=1,unlocked=1,questionSet=[],qIndex=0,answered=false;
+
+const demo=[
+{grade:"6",subject:"Toán",stage:1,text:"Kết quả của 8 × 7 là bao nhiêu?",options:["54","56","64","48"],correct:1,explain:"8 nhân 7 bằng 56."},
+{grade:"6",subject:"Toán",stage:1,text:"Số nào là số chẵn?",options:["13","17","20","25"],correct:2,explain:"20 chia hết cho 2."},
+{grade:"6",subject:"Toán",stage:1,text:"Một tuần có bao nhiêu ngày?",options:["5","6","7","8"],correct:2,explain:"Một tuần có 7 ngày."},
+{grade:"6",subject:"Toán",stage:2,text:"Kết quả của 125 + 75 là bao nhiêu?",options:["180","190","200","210"],correct:2,explain:"125 + 75 = 200."},
+{grade:"6",subject:"Toán",stage:2,text:"Phân số nào bằng 1/2?",options:["2/3","3/6","2/5","1/3"],correct:1,explain:"3/6 rút gọn bằng 1/2."},
+{grade:"6",subject:"Toán",stage:2,text:"Chu vi hình vuông cạnh 5 cm là bao nhiêu?",options:["10 cm","15 cm","20 cm","25 cm"],correct:2,explain:"Chu vi bằng 4 × 5 = 20 cm."},
+{grade:"6",subject:"Toán",stage:3,text:"Số nguyên tố nhỏ nhất lớn hơn 10 là số nào?",options:["11","12","13","15"],correct:0,explain:"11 chỉ có hai ước dương là 1 và 11."},
+{grade:"6",subject:"Toán",stage:3,text:"Kết quả của 3² + 4² là bao nhiêu?",options:["12","20","25","49"],correct:2,explain:"9 + 16 = 25."},
+{grade:"6",subject:"Toán",stage:3,text:"Một hình chữ nhật dài 8 cm, rộng 3 cm. Diện tích là?",options:["11 cm²","22 cm²","24 cm²","30 cm²"],correct:2,explain:"Diện tích bằng 8 × 3 = 24 cm²."}
 ];
 
-let currentStage=0;
-let questionIndex=0;
-let selected=-1;
-let score=0;
-let stageUnlocked=0;
-let completed=[false,false,false];
-let answered=false;
-let student={name:"",className:"",code:""};
-
-function showScreen(id){
-document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="teacher")renderQuestions();
 }
-
 function updateClasses(){
-const grade=document.getElementById('grade').value;
-const el=document.getElementById('className');
-el.innerHTML='<option value="">-- Chọn lớp --</option>';
-if(!grade)return;
-['A','B','C'].forEach(letter=>{
-let o=document.createElement('option');
-o.value=grade+letter;
-o.textContent=grade+letter;
-el.appendChild(o);
-});
+let g=document.getElementById("grade").value;
+document.getElementById("className").innerHTML=["A","B","C"].map(x=>`<option>${g}${x}</option>`).join("");
 }
-
-function studentContinue(){
-const name=document.getElementById('studentName').value.trim();
-const grade=document.getElementById('grade').value;
-const cls=document.getElementById('className').value;
-const code=document.getElementById('roomCode').value.trim();
-const msg=document.getElementById('studentMessage');
-if(!name||!grade||!cls||!code){
-msg.textContent='Vui lòng điền đầy đủ thông tin.';
-return;
-}
-student={name:name,className:cls,code:code};
-document.getElementById('welcomeStudent').textContent=
-'Xin chào '+name+' - Lớp '+cls+'. Mã phòng: '+code;
-msg.textContent='';
-showScreen('waiting');
-}
+updateClasses();
 
 function startGame(){
-score=0;
-stageUnlocked=0;
-completed=[false,false,false];
-document.getElementById('score').textContent=score;
-openStage(0);
-}
-
-function openStage(index){
-if(index>stageUnlocked)return;
-currentStage=index;
-questionIndex=0;
-showScreen('game');
-renderQuestion();
-}
-
-function renderQuestion(){
-const stage=stages[currentStage];
-const q=stage.questions[questionIndex];
-selected=-1;
-answered=false;
-document.getElementById('stageTitle').textContent=stage.title;
-document.getElementById('questionNumber').textContent=
-'Câu '+(questionIndex+1)+'/'+stage.questions.length;
-document.getElementById('questionText').textContent=q.q;
-document.getElementById('feedback').textContent='';
-document.getElementById('progressBar').style.width=
-(questionIndex/stage.questions.length*100)+'%';
-document.getElementById('checkButton').hidden=false;
-document.getElementById('checkButton').disabled=true;
-document.getElementById('nextButton').hidden=true;
-const area=document.getElementById('options');
-area.innerHTML='';
-q.a.forEach((answer,i)=>{
-const b=document.createElement('button');
-b.className='option';
-b.textContent=String.fromCharCode(65+i)+'. '+answer;
-b.onclick=()=>selectAnswer(i);
-area.appendChild(b);
-});
-document.getElementById('score').textContent=score;
-}
-
-function selectAnswer(index){
-if(answered)return;
-selected=index;
-document.querySelectorAll('.option').forEach((b,i)=>{
-b.classList.toggle('selected',i===index);
-});
-document.getElementById('checkButton').disabled=false;
-}
-
-function checkAnswer(){
-if(selected<0||answered)return;
-answered=true;
-const q=stages[currentStage].questions[questionIndex];
-const buttons=document.querySelectorAll('.option');
-buttons[q.correct].classList.add('correct');
-if(selected===q.correct){
-score+=10;
-document.getElementById('feedback').textContent='🎉 Chính xác! +10 điểm. '+q.ex;
-}else{
-buttons[selected].classList.add('wrong');
-document.getElementById('feedback').textContent='Chưa chính xác. '+q.ex;
-}
-document.getElementById('score').textContent=score;
-document.getElementById('checkButton').hidden=true;
-document.getElementById('nextButton').hidden=false;
-document.getElementById('nextButton').textContent=
-questionIndex===2?'Hoàn thành chặng →':'Câu tiếp theo →';
-document.getElementById('progressBar').style.width=
-((questionIndex+1)/3*100)+'%';
-}
-
-function nextQuestion(){
-if(!answered)return;
-if(questionIndex<2){
-questionIndex++;
-renderQuestion();
-}else{
-completed[currentStage]=true;
-if(currentStage<2)stageUnlocked=Math.max(stageUnlocked,currentStage+1);
+let name=document.getElementById("studentName").value.trim();
+if(!name){alert("Vui lòng nhập tên học sinh.");return;}
+student={name,grade:document.getElementById("grade").value,
+className:document.getElementById("className").value,
+subject:document.getElementById("subject").value,
+room:document.getElementById("room").value.trim()};
+score=0;stage=1;unlocked=1;
 showStages();
 }
+function showStages(){
+show("stages");
+document.getElementById("stageInfo").innerHTML=
+`Xin chào <b>${escapeHTML(student.name)}</b> – Lớp ${student.className}.<br>
+Môn: ${student.subject} | Tổng điểm: <b>${score}</b>`;
+let names=["Khởi động","Tăng tốc","Chinh phục"];
+document.getElementById("stageButtons").innerHTML=names.map((n,i)=>
+`<div class="item"><b>Chặng ${i+1}: ${n}</b><br>
+<span class="tag">${i<unlocked?"Đã mở khóa":"Đang khóa"}</span><br>
+<button ${i+1>unlocked?"disabled":""} onclick="playStage(${i+1})">
+${i+1>unlocked?"Chưa mở khóa":"Vào chặng"}</button></div>`).join("");
+}
+function playStage(s){
+stage=s;
+let bank=questions.filter(q=>q.grade===student.grade&&q.subject===student.subject&&Number(q.stage)===s);
+let source=bank.length?bank:demo.filter(q=>q.grade===student.grade&&q.subject===student.subject&&Number(q.stage)===s);
+if(!source.length){alert("Chưa có câu hỏi cho chặng này. Giáo viên hãy bổ sung ngân hàng câu hỏi.");return;}
+questionSet=[...source].sort(()=>Math.random()-.5).slice(0,3);
+qIndex=0;show("game");renderGame();
+}
+function renderGame(){
+answered=false;
+let q=questionSet[qIndex];
+document.getElementById("gameInfo").innerHTML=
+`<h2>Chặng ${stage}: ${["","Khởi động","Tăng tốc","Chinh phục"][stage]}</h2>
+<p>Câu ${qIndex+1}/${questionSet.length} | Điểm: <b>${score}</b></p>`;
+document.getElementById("questionArea").innerHTML=
+`<h3>${escapeHTML(q.text)}</h3>`+
+q.options.map((o,i)=>`<button class="option" onclick="answer(${i})">${"ABCD"[i]}. ${escapeHTML(o)}</button>`).join("");
+document.getElementById("feedback").innerHTML="";
+document.getElementById("gameControls").innerHTML="";
+}
+function answer(i){
+if(answered)return;
+answered=true;
+let q=questionSet[qIndex],correct=i===Number(q.correct);
+if(correct)score+=10;
+document.getElementById("feedback").innerHTML=
+`<div class="feedback"><b>${correct?"Chính xác! +10 điểm 🎉":"Chưa chính xác!"}</b><br>
+${escapeHTML(q.explain||"")}</div>`;
+document.getElementById("gameInfo").innerHTML+=`<p>Điểm hiện tại: <b>${score}</b></p>`;
+document.getElementById("gameControls").innerHTML=
+`<button onclick="nextQuestion()">${qIndex===questionSet.length-1?"Hoàn thành chặng":"Câu tiếp theo →"}</button>`;
+}
+function nextQuestion(){
+qIndex++;
+if(qIndex<questionSet.length){renderGame();return;}
+unlocked=Math.max(unlocked,Math.min(3,stage+1));
+alert("Hoàn thành chặng "+stage+"! Tổng điểm: "+score);
+showStages();
 }
 
-function showStages(){
-showScreen('stages');
-const total=completed.filter(Boolean).length;
-document.getElementById('stageMessage').textContent=
-'Xin chúc mừng '+student.name+'! Bạn đã hoàn thành '+total+'/3 chặng. Tổng điểm: '+score+'.';
-const list=document.getElementById('stageList');
-list.innerHTML='';
-stages.forEach((stage,i)=>{
-const div=document.createElement('div');
-div.className='stage'+(i>stageUnlocked?' locked':'');
-div.textContent=(completed[i]?'✅ ':i<=stageUnlocked?'🔓 ':'🔒 ')+stage.title+
-(completed[i]?' - Đã hoàn thành':'');
-list.appendChild(div);
-});
-const next=completed.findIndex((v,i)=>!v&&i<=stageUnlocked);
-const btn=document.getElementById('replayButton');
-if(next>=0){
-btn.hidden=false;
-btn.textContent='Tiếp tục chặng '+(next+1);
-btn.onclick=()=>openStage(next);
-}else{
-btn.hidden=true;
-document.getElementById('stageMessage').textContent=
-'🏆 Hoàn thành tất cả chặng! '+student.name+' đạt '+score+' điểm.';
+function newQuestion(){
+document.getElementById("questionForm").classList.remove("hidden");
+document.getElementById("formTitle").textContent="Tạo câu hỏi mới";
+document.getElementById("editId").value="";
+["qText","qA","qB","qC","qD","qExplain"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("qGrade").value="6";
+document.getElementById("qStage").value="1";
+document.getElementById("qCorrect").value="0";
 }
+function closeForm(){document.getElementById("questionForm").classList.add("hidden");}
+function saveQuestion(){
+let text=document.getElementById("qText").value.trim();
+let options=["qA","qB","qC","qD"].map(id=>document.getElementById(id).value.trim());
+if(!text||options.some(x=>!x)){alert("Hãy nhập đầy đủ câu hỏi và 4 phương án.");return;}
+let id=document.getElementById("editId").value;
+let q={id:id||String(Date.now()),grade:document.getElementById("qGrade").value,
+subject:document.getElementById("qSubject").value,
+stage:Number(document.getElementById("qStage").value),text,options,
+correct:Number(document.getElementById("qCorrect").value),
+explain:document.getElementById("qExplain").value.trim()};
+if(id)questions=questions.map(x=>x.id===id?q:x);
+else questions.push(q);
+saveDB();closeForm();renderQuestions();
+alert("Đã lưu câu hỏi trên trình duyệt này.");
+}
+function editQuestion(id){
+let q=questions.find(x=>x.id===id);if(!q)return;
+document.getElementById("questionForm").classList.remove("hidden");
+document.getElementById("formTitle").textContent="Chỉnh sửa câu hỏi";
+document.getElementById("editId").value=q.id;
+document.getElementById("qGrade").value=q.grade;
+document.getElementById("qSubject").value=q.subject;
+document.getElementById("qStage").value=q.stage;
+document.getElementById("qText").value=q.text;
+["qA","qB","qC","qD"].forEach((id,i)=>document.getElementById(id).value=q.options[i]||"");
+document.getElementById("qCorrect").value=q.correct;
+document.getElementById("qExplain").value=q.explain||"";
+}
+function deleteQuestion(id){
+if(!confirm("Bạn có chắc muốn xóa câu hỏi này?"))return;
+questions=questions.filter(q=>q.id!==id);saveDB();renderQuestions();
+}
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(questions));}
+function renderQuestions(){
+let g=document.getElementById("filterGrade").value;
+let s=document.getElementById("filterSubject").value;
+let list=questions.filter(q=>(!g||q.grade===g)&&(!s||q.subject===s));
+document.getElementById("questionList").innerHTML=list.length?list.map(q=>
+`<div class="item"><span class="tag">Khối ${q.grade}</span>
+<span class="tag">${escapeHTML(q.subject)}</span>
+<span class="tag">Chặng ${q.stage}</span>
+<p><b>${escapeHTML(q.text)}</b></p>
+<small>Đáp án đúng: ${"ABCD"[q.correct]}</small><br>
+<button onclick="editQuestion('${q.id}')">Sửa</button>
+<button class="danger" onclick="deleteQuestion('${q.id}')">Xóa</button></div>`
+).join(""):"<p>Chưa có câu hỏi nào. Hãy nhấn Tạo câu hỏi.</p>";
+}
+function exportQuestions(){
+let blob=new Blob([JSON.stringify(questions,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="school-quest-question-bank.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importQuestions(event){
+let file=event.target.files[0];if(!file)return;
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let data=JSON.parse(reader.result);
+if(!Array.isArray(data)||data.some(q=>!q.text||!Array.isArray(q.options)||q.options.length!==4))throw Error();
+if(!confirm("Nhập dữ liệu sẽ thay thế ngân hàng câu hỏi hiện tại. Tiếp tục?"))return;
+questions=data.map(q=>({...q,id:String(q.id||Date.now()+Math.random())}));
+saveDB();renderQuestions();alert("Đã nhập dữ liệu thành công.");
+}catch(e){alert("Tệp không đúng định dạng ngân hàng câu hỏi SCHOOL QUEST.");}
+event.target.value="";
+};
+reader.readAsText(file);
+}
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 </script>
 </body>
