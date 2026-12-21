@@ -192,10 +192,17 @@ function initializeSupabase(){
     setLoginMessage("Không tải được thư viện Supabase. Hãy kiểm tra kết nối Internet rồi tải lại trang.","error");
     return false;
   }
-  if(!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY === "sb_publishable_B_FozvIjsu5KbyU4SX6Wtw_0aPGaHng"){
-    setLoginMessage("Website chưa được cấu hình Publishable key. Hãy điền khóa Publishable vào mã nguồn trước khi đăng nhập.","error");
+  if(
+    !SUPABASE_PUBLISHABLE_KEY ||
+    SUPABASE_PUBLISHABLE_KEY.trim() === "" ||
+    SUPABASE_PUBLISHABLE_KEY.includes("DAN_PUBLISHABLE_KEY_CUA_BAN_VAO_DAY")
+){
+    setLoginMessage(
+        "Website chưa được cấu hình Publishable key. Hãy điền khóa Publishable vào mã nguồn trước khi đăng nhập.",
+        "error"
+    );
     return false;
-  }
+}
   if(!supabaseClient){
     supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
