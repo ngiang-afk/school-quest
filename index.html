@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SCHOOL QUEST - V07</title>
+<title>SCHOOL QUEST - V08</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
@@ -17,6 +17,7 @@ button{border:0;border-radius:9px;padding:12px 17px;background:#1769aa;color:whi
 button.secondary{background:#64748b}
 button.danger{background:#c0392b}
 button.success{background:#16834b}
+button:disabled{opacity:.55;cursor:not-allowed}
 input,select,textarea{width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
 textarea{min-height:75px}
 label{font-weight:bold;font-size:14px}
@@ -28,6 +29,9 @@ label{font-weight:bold;font-size:14px}
 .option:hover{background:#d6e8fa}
 .feedback{padding:13px;border-radius:9px;background:#eff6ff;margin:12px 0}
 .tag{display:inline-block;background:#e0edff;color:#174477;border-radius:20px;padding:5px 10px;font-size:12px;margin:3px}
+.notice{padding:12px;border-radius:9px;background:#fff7ed;color:#9a3412;margin:12px 0;font-size:14px}
+.error{padding:12px;border-radius:9px;background:#fef2f2;color:#991b1b;margin:12px 0}
+.successNote{padding:12px;border-radius:9px;background:#ecfdf5;color:#166534;margin:12px 0}
 footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}header h1{font-size:23px}.panel{padding:16px}}
 </style>
@@ -36,7 +40,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <header>
 <h1>🏆 SCHOOL QUEST</h1>
 <p>Hành trình chinh phục tri thức</p>
-<small>Phiên bản V07 – Teacher Dashboard</small>
+<small>Phiên bản V08 – Admin Login</small>
 </header>
 
 <main>
@@ -44,7 +48,20 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <h2>Chào mừng đến với SCHOOL QUEST!</h2>
 <p>Hệ thống game ôn tập dành cho học sinh THCS.</p>
 <button onclick="show('student')">🎮 Khu vực học sinh</button>
-<button class="secondary" onclick="show('teacher')">📚 Khu vực giáo viên</button>
+<button class="secondary" onclick="openAdminLogin()">📚 Khu vực quản trị</button>
+</section>
+
+<section id="adminLogin" class="panel hidden">
+<h2>🔐 Đăng nhập quản trị</h2>
+<p>Chỉ tài khoản có vai trò Admin mới được truy cập khu vực quản trị.</p>
+<div class="notice">Sử dụng email và mật khẩu tài khoản Admin đã tạo trong Supabase Auth. Không nhập Publishable key vào ô mật khẩu.</div>
+<label>Email Admin</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="Nhập email quản trị">
+<label>Mật khẩu</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">
+<div id="loginMessage" aria-live="polite"></div>
+<button id="loginButton" onclick="signInAdmin()">Đăng nhập</button>
+<button class="secondary" onclick="show('home')">Quay lại</button>
 </section>
 
 <section id="student" class="panel hidden">
@@ -88,8 +105,10 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </section>
 
 <section id="teacher" class="panel hidden">
-<h2>📚 Khu vực giáo viên</h2>
+<h2>📚 Khu vực quản trị</h2>
+<div id="adminIdentity" class="successNote"></div>
 <p>Quản lý ngân hàng câu hỏi của SCHOOL QUEST.</p>
+<div class="notice">Lưu ý: Ở phiên bản V08, ngân hàng câu hỏi vẫn lưu trên trình duyệt hiện tại (localStorage). Chưa đồng bộ giữa các máy tính; việc kết nối bảng questions trên Supabase sẽ thực hiện ở giai đoạn tiếp theo.</div>
 <div class="grid">
 <div><label>Lọc theo khối</label>
 <select id="filterGrade" onchange="renderQuestions()">
@@ -110,6 +129,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <button onclick="newQuestion()">＋ Tạo câu hỏi</button>
 <button class="secondary" onclick="exportQuestions()">⬇ Xuất dữ liệu</button>
 <button class="secondary" onclick="document.getElementById('importFile').click()">⬆ Nhập dữ liệu</button>
+<button class="danger" onclick="signOutAdmin()">Đăng xuất</button>
 <input id="importFile" type="file" accept=".json" class="hidden" onchange="importQuestions(event)">
 <div id="questionForm" class="hidden item">
 <h3 id="formTitle">Tạo câu hỏi mới</h3>
@@ -156,9 +176,117 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <button class="secondary" onclick="show('home')">Về trang chủ</button>
 </section>
 </main>
-<footer>SCHOOL QUEST – Bản thử nghiệm V07</footer>
+<footer>SCHOOL QUEST – Bản thử nghiệm V08</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Chỉ điền Publishable key của dự án vào dòng bên dưới.
+// KHÔNG sử dụng Secret key hoặc Service Role key trong website.
+const SUPABASE_URL = "https://rrvpghudvldsegkywors.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_B_FozvIjsu5KbyU4SX6Wtw_0aPGaHng";
+let supabaseClient = null;
+let currentAdmin = null;
+
+function initializeSupabase(){
+  if(!window.supabase || !window.supabase.createClient){
+    setLoginMessage("Không tải được thư viện Supabase. Hãy kiểm tra kết nối Internet rồi tải lại trang.","error");
+    return false;
+  }
+  if(!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY === "sb_publishable_B_FozvIjsu5KbyU4SX6Wtw_0aPGaHng"){
+    setLoginMessage("Website chưa được cấu hình Publishable key. Hãy điền khóa Publishable vào mã nguồn trước khi đăng nhập.","error");
+    return false;
+  }
+  if(!supabaseClient){
+    supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+  }
+  return true;
+}
+function setLoginMessage(message,type){
+  const el=document.getElementById("loginMessage");
+  if(!el)return;
+  el.className=type==="error"?"error":type==="success"?"successNote":"";
+  el.textContent=message||"";
+}
+async function verifyAdminSession(session){
+  currentAdmin=null;
+  if(!session||!session.user)return false;
+  const {data:profile,error}=await supabaseClient
+    .from("profiles")
+    .select("id,display_name,role")
+    .eq("id",session.user.id)
+    .maybeSingle();
+  if(error){
+    console.error("Không đọc được hồ sơ:",error);
+    return false;
+  }
+  if(!profile||profile.role!=="admin")return false;
+  currentAdmin={id:profile.id,email:session.user.email,displayName:profile.display_name||session.user.email};
+  return true;
+}
+function openAdminLogin(){
+  show("adminLogin");
+  setLoginMessage("");
+  if(currentAdmin){
+    showAdminDashboard();
+  }
+}
+async function signInAdmin(){
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const button=document.getElementById("loginButton");
+  if(!email||!password){setLoginMessage("Vui lòng nhập email và mật khẩu.","error");return;}
+  if(!initializeSupabase())return;
+  button.disabled=true;button.textContent="Đang xác thực...";
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    const allowed=await verifyAdminSession(data.session);
+    if(!allowed){
+      await supabaseClient.auth.signOut();
+      currentAdmin=null;
+      setLoginMessage("Tài khoản này chưa được cấp quyền Admin. Không thể truy cập khu vực quản trị.","error");
+      return;
+    }
+    document.getElementById("adminPassword").value="";
+    showAdminDashboard();
+  }catch(error){
+    console.error(error);
+    setLoginMessage("Đăng nhập chưa thành công. Hãy kiểm tra email, mật khẩu và cấu hình Supabase. ("+(error.message||"Lỗi xác thực")+")","error");
+  }finally{
+    button.disabled=false;button.textContent="Đăng nhập";
+  }
+}
+function showAdminDashboard(){
+  if(!currentAdmin){openAdminLogin();return;}
+  show("teacher");
+  document.getElementById("adminIdentity").textContent=
+    "Đã đăng nhập: "+currentAdmin.displayName+" ("+currentAdmin.email+") – quyền Admin.";
+  renderQuestions();
+}
+async function signOutAdmin(){
+  if(supabaseClient)await supabaseClient.auth.signOut();
+  currentAdmin=null;
+  closeForm();
+  setLoginMessage("Bạn đã đăng xuất khỏi khu vực quản trị.","success");
+  show("home");
+}
+async function restoreAdminSession(){
+  if(!initializeSupabase())return;
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error||!data.session)return;
+  const allowed=await verifyAdminSession(data.session);
+  if(allowed)showAdminDashboard();
+  else await supabaseClient.auth.signOut();
+}
+function requireAdmin(){
+  if(currentAdmin)return true;
+  alert("Vui lòng đăng nhập bằng tài khoản Admin trước khi thực hiện thao tác này.");
+  show("adminLogin");
+  return false;
+}
+
 const DB_KEY="schoolQuestQuestionsV07";
 let questions=JSON.parse(localStorage.getItem(DB_KEY)||"[]");
 let student={},score=0,stage=1,unlocked=1,questionSet=[],qIndex=0,answered=false;
@@ -176,158 +304,170 @@ const demo=[
 ];
 
 function show(id){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-if(id==="teacher")renderQuestions();
+  if(id==="teacher"){
+    if(!currentAdmin){openAdminLogin();return;}
+  }
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  if(id==="teacher")renderQuestions();
 }
 function updateClasses(){
-let g=document.getElementById("grade").value;
-document.getElementById("className").innerHTML=["A","B","C"].map(x=>`<option>${g}${x}</option>`).join("");
+  let g=document.getElementById("grade").value;
+  document.getElementById("className").innerHTML=["A","B","C"].map(x=>`<option>${g}${x}</option>`).join("");
 }
 updateClasses();
 
 function startGame(){
-let name=document.getElementById("studentName").value.trim();
-if(!name){alert("Vui lòng nhập tên học sinh.");return;}
-student={name,grade:document.getElementById("grade").value,
-className:document.getElementById("className").value,
-subject:document.getElementById("subject").value,
-room:document.getElementById("room").value.trim()};
-score=0;stage=1;unlocked=1;
-showStages();
+  let name=document.getElementById("studentName").value.trim();
+  if(!name){alert("Vui lòng nhập tên học sinh.");return;}
+  student={name,grade:document.getElementById("grade").value,
+    className:document.getElementById("className").value,
+    subject:document.getElementById("subject").value,
+    room:document.getElementById("room").value.trim()};
+  score=0;stage=1;unlocked=1;
+  showStages();
 }
 function showStages(){
-show("stages");
-document.getElementById("stageInfo").innerHTML=
-`Xin chào <b>${escapeHTML(student.name)}</b> – Lớp ${student.className}.<br>
-Môn: ${student.subject} | Tổng điểm: <b>${score}</b>`;
-let names=["Khởi động","Tăng tốc","Chinh phục"];
-document.getElementById("stageButtons").innerHTML=names.map((n,i)=>
-`<div class="item"><b>Chặng ${i+1}: ${n}</b><br>
+  show("stages");
+  document.getElementById("stageInfo").innerHTML=
+    `Xin chào <b>${escapeHTML(student.name)}</b> – Lớp ${student.className}.<br>
+Môn: ${escapeHTML(student.subject)} | Tổng điểm: <b>${score}</b>`;
+  let names=["Khởi động","Tăng tốc","Chinh phục"];
+  document.getElementById("stageButtons").innerHTML=names.map((n,i)=>
+    `<div class="item"><b>Chặng ${i+1}: ${n}</b><br>
 <span class="tag">${i<unlocked?"Đã mở khóa":"Đang khóa"}</span><br>
 <button ${i+1>unlocked?"disabled":""} onclick="playStage(${i+1})">
 ${i+1>unlocked?"Chưa mở khóa":"Vào chặng"}</button></div>`).join("");
 }
 function playStage(s){
-stage=s;
-let bank=questions.filter(q=>q.grade===student.grade&&q.subject===student.subject&&Number(q.stage)===s);
-let source=bank.length?bank:demo.filter(q=>q.grade===student.grade&&q.subject===student.subject&&Number(q.stage)===s);
-if(!source.length){alert("Chưa có câu hỏi cho chặng này. Giáo viên hãy bổ sung ngân hàng câu hỏi.");return;}
-questionSet=[...source].sort(()=>Math.random()-.5).slice(0,3);
-qIndex=0;show("game");renderGame();
+  stage=s;
+  let bank=questions.filter(q=>q.grade===student.grade&&q.subject===student.subject&&Number(q.stage)===s);
+  let source=bank.length?bank:demo.filter(q=>q.grade===student.grade&&q.subject===student.subject&&Number(q.stage)===s);
+  if(!source.length){alert("Chưa có câu hỏi cho chặng này. Giáo viên hãy bổ sung ngân hàng câu hỏi.");return;}
+  questionSet=[...source].sort(()=>Math.random()-.5).slice(0,3);
+  qIndex=0;show("game");renderGame();
 }
 function renderGame(){
-answered=false;
-let q=questionSet[qIndex];
-document.getElementById("gameInfo").innerHTML=
-`<h2>Chặng ${stage}: ${["","Khởi động","Tăng tốc","Chinh phục"][stage]}</h2>
+  answered=false;
+  let q=questionSet[qIndex];
+  document.getElementById("gameInfo").innerHTML=
+    `<h2>Chặng ${stage}: ${["","Khởi động","Tăng tốc","Chinh phục"][stage]}</h2>
 <p>Câu ${qIndex+1}/${questionSet.length} | Điểm: <b>${score}</b></p>`;
-document.getElementById("questionArea").innerHTML=
-`<h3>${escapeHTML(q.text)}</h3>`+
-q.options.map((o,i)=>`<button class="option" onclick="answer(${i})">${"ABCD"[i]}. ${escapeHTML(o)}</button>`).join("");
-document.getElementById("feedback").innerHTML="";
-document.getElementById("gameControls").innerHTML="";
+  document.getElementById("questionArea").innerHTML=
+    `<h3>${escapeHTML(q.text)}</h3>`+
+    q.options.map((o,i)=>`<button class="option" onclick="answer(${i})">${"ABCD"[i]}. ${escapeHTML(o)}</button>`).join("");
+  document.getElementById("feedback").innerHTML="";
+  document.getElementById("gameControls").innerHTML="";
 }
 function answer(i){
-if(answered)return;
-answered=true;
-let q=questionSet[qIndex],correct=i===Number(q.correct);
-if(correct)score+=10;
-document.getElementById("feedback").innerHTML=
-`<div class="feedback"><b>${correct?"Chính xác! +10 điểm 🎉":"Chưa chính xác!"}</b><br>
+  if(answered)return;
+  answered=true;
+  let q=questionSet[qIndex],correct=i===Number(q.correct);
+  if(correct)score+=10;
+  document.getElementById("feedback").innerHTML=
+    `<div class="feedback"><b>${correct?"Chính xác! +10 điểm 🎉":"Chưa chính xác!"}</b><br>
 ${escapeHTML(q.explain||"")}</div>`;
-document.getElementById("gameInfo").innerHTML+=`<p>Điểm hiện tại: <b>${score}</b></p>`;
-document.getElementById("gameControls").innerHTML=
-`<button onclick="nextQuestion()">${qIndex===questionSet.length-1?"Hoàn thành chặng":"Câu tiếp theo →"}</button>`;
+  document.getElementById("gameInfo").innerHTML+=`<p>Điểm hiện tại: <b>${score}</b></p>`;
+  document.getElementById("gameControls").innerHTML=
+    `<button onclick="nextQuestion()">${qIndex===questionSet.length-1?"Hoàn thành chặng":"Câu tiếp theo →"}</button>`;
 }
 function nextQuestion(){
-qIndex++;
-if(qIndex<questionSet.length){renderGame();return;}
-unlocked=Math.max(unlocked,Math.min(3,stage+1));
-alert("Hoàn thành chặng "+stage+"! Tổng điểm: "+score);
-showStages();
+  qIndex++;
+  if(qIndex<questionSet.length){renderGame();return;}
+  unlocked=Math.max(unlocked,Math.min(3,stage+1));
+  alert("Hoàn thành chặng "+stage+"! Tổng điểm: "+score);
+  showStages();
 }
 
 function newQuestion(){
-document.getElementById("questionForm").classList.remove("hidden");
-document.getElementById("formTitle").textContent="Tạo câu hỏi mới";
-document.getElementById("editId").value="";
-["qText","qA","qB","qC","qD","qExplain"].forEach(id=>document.getElementById(id).value="");
-document.getElementById("qGrade").value="6";
-document.getElementById("qStage").value="1";
-document.getElementById("qCorrect").value="0";
+  if(!requireAdmin())return;
+  document.getElementById("questionForm").classList.remove("hidden");
+  document.getElementById("formTitle").textContent="Tạo câu hỏi mới";
+  document.getElementById("editId").value="";
+  ["qText","qA","qB","qC","qD","qExplain"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("qGrade").value="6";
+  document.getElementById("qStage").value="1";
+  document.getElementById("qCorrect").value="0";
 }
 function closeForm(){document.getElementById("questionForm").classList.add("hidden");}
 function saveQuestion(){
-let text=document.getElementById("qText").value.trim();
-let options=["qA","qB","qC","qD"].map(id=>document.getElementById(id).value.trim());
-if(!text||options.some(x=>!x)){alert("Hãy nhập đầy đủ câu hỏi và 4 phương án.");return;}
-let id=document.getElementById("editId").value;
-let q={id:id||String(Date.now()),grade:document.getElementById("qGrade").value,
-subject:document.getElementById("qSubject").value,
-stage:Number(document.getElementById("qStage").value),text,options,
-correct:Number(document.getElementById("qCorrect").value),
-explain:document.getElementById("qExplain").value.trim()};
-if(id)questions=questions.map(x=>x.id===id?q:x);
-else questions.push(q);
-saveDB();closeForm();renderQuestions();
-alert("Đã lưu câu hỏi trên trình duyệt này.");
+  if(!requireAdmin())return;
+  let text=document.getElementById("qText").value.trim();
+  let options=["qA","qB","qC","qD"].map(id=>document.getElementById(id).value.trim());
+  if(!text||options.some(x=>!x)){alert("Hãy nhập đầy đủ câu hỏi và 4 phương án.");return;}
+  let id=document.getElementById("editId").value;
+  let q={id:id||String(Date.now()),grade:document.getElementById("qGrade").value,
+    subject:document.getElementById("qSubject").value,
+    stage:Number(document.getElementById("qStage").value),text,options,
+    correct:Number(document.getElementById("qCorrect").value),
+    explain:document.getElementById("qExplain").value.trim()};
+  if(id)questions=questions.map(x=>x.id===id?q:x);
+  else questions.push(q);
+  saveDB();closeForm();renderQuestions();
+  alert("Đã lưu câu hỏi trên trình duyệt này.");
 }
 function editQuestion(id){
-let q=questions.find(x=>x.id===id);if(!q)return;
-document.getElementById("questionForm").classList.remove("hidden");
-document.getElementById("formTitle").textContent="Chỉnh sửa câu hỏi";
-document.getElementById("editId").value=q.id;
-document.getElementById("qGrade").value=q.grade;
-document.getElementById("qSubject").value=q.subject;
-document.getElementById("qStage").value=q.stage;
-document.getElementById("qText").value=q.text;
-["qA","qB","qC","qD"].forEach((id,i)=>document.getElementById(id).value=q.options[i]||"");
-document.getElementById("qCorrect").value=q.correct;
-document.getElementById("qExplain").value=q.explain||"";
+  if(!requireAdmin())return;
+  let q=questions.find(x=>x.id===id);if(!q)return;
+  document.getElementById("questionForm").classList.remove("hidden");
+  document.getElementById("formTitle").textContent="Chỉnh sửa câu hỏi";
+  document.getElementById("editId").value=q.id;
+  document.getElementById("qGrade").value=q.grade;
+  document.getElementById("qSubject").value=q.subject;
+  document.getElementById("qStage").value=q.stage;
+  document.getElementById("qText").value=q.text;
+  ["qA","qB","qC","qD"].forEach((id,i)=>document.getElementById(id).value=q.options[i]||"");
+  document.getElementById("qCorrect").value=q.correct;
+  document.getElementById("qExplain").value=q.explain||"";
 }
 function deleteQuestion(id){
-if(!confirm("Bạn có chắc muốn xóa câu hỏi này?"))return;
-questions=questions.filter(q=>q.id!==id);saveDB();renderQuestions();
+  if(!requireAdmin())return;
+  if(!confirm("Bạn có chắc muốn xóa câu hỏi này?"))return;
+  questions=questions.filter(q=>q.id!==id);saveDB();renderQuestions();
 }
 function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(questions));}
 function renderQuestions(){
-let g=document.getElementById("filterGrade").value;
-let s=document.getElementById("filterSubject").value;
-let list=questions.filter(q=>(!g||q.grade===g)&&(!s||q.subject===s));
-document.getElementById("questionList").innerHTML=list.length?list.map(q=>
-`<div class="item"><span class="tag">Khối ${q.grade}</span>
+  if(!currentAdmin)return;
+  let g=document.getElementById("filterGrade").value;
+  let s=document.getElementById("filterSubject").value;
+  let list=questions.filter(q=>(!g||q.grade===g)&&(!s||q.subject===s));
+  document.getElementById("questionList").innerHTML=list.length?list.map(q=>
+    `<div class="item"><span class="tag">Khối ${escapeHTML(q.grade)}</span>
 <span class="tag">${escapeHTML(q.subject)}</span>
-<span class="tag">Chặng ${q.stage}</span>
+<span class="tag">Chặng ${escapeHTML(q.stage)}</span>
 <p><b>${escapeHTML(q.text)}</b></p>
-<small>Đáp án đúng: ${"ABCD"[q.correct]}</small><br>
-<button onclick="editQuestion('${q.id}')">Sửa</button>
-<button class="danger" onclick="deleteQuestion('${q.id}')">Xóa</button></div>`
-).join(""):"<p>Chưa có câu hỏi nào. Hãy nhấn Tạo câu hỏi.</p>";
+<small>Đáp án đúng: ${"ABCD"[Number(q.correct)]||"?"}</small><br>
+<button onclick="editQuestion('${escapeHTML(q.id)}')">Sửa</button>
+<button class="danger" onclick="deleteQuestion('${escapeHTML(q.id)}')">Xóa</button></div>`
+  ).join(""):"<p>Chưa có câu hỏi nào. Hãy nhấn Tạo câu hỏi.</p>";
 }
 function exportQuestions(){
-let blob=new Blob([JSON.stringify(questions,null,2)],{type:"application/json"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);
-a.download="school-quest-question-bank.json";a.click();URL.revokeObjectURL(a.href);
+  if(!requireAdmin())return;
+  let blob=new Blob([JSON.stringify(questions,null,2)],{type:"application/json"});
+  let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="school-quest-question-bank.json";a.click();URL.revokeObjectURL(a.href);
 }
 function importQuestions(event){
-let file=event.target.files[0];if(!file)return;
-let reader=new FileReader();
-reader.onload=()=>{
-try{
-let data=JSON.parse(reader.result);
-if(!Array.isArray(data)||data.some(q=>!q.text||!Array.isArray(q.options)||q.options.length!==4))throw Error();
-if(!confirm("Nhập dữ liệu sẽ thay thế ngân hàng câu hỏi hiện tại. Tiếp tục?"))return;
-questions=data.map(q=>({...q,id:String(q.id||Date.now()+Math.random())}));
-saveDB();renderQuestions();alert("Đã nhập dữ liệu thành công.");
-}catch(e){alert("Tệp không đúng định dạng ngân hàng câu hỏi SCHOOL QUEST.");}
-event.target.value="";
-};
-reader.readAsText(file);
+  if(!requireAdmin()){event.target.value="";return;}
+  let file=event.target.files[0];if(!file)return;
+  let reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      let data=JSON.parse(reader.result);
+      if(!Array.isArray(data)||data.some(q=>!q.text||!Array.isArray(q.options)||q.options.length!==4))throw Error();
+      if(!confirm("Nhập dữ liệu sẽ thay thế ngân hàng câu hỏi hiện tại. Tiếp tục?"))return;
+      questions=data.map(q=>({...q,id:String(q.id||Date.now()+Math.random())}));
+      saveDB();renderQuestions();alert("Đã nhập dữ liệu thành công.");
+    }catch(e){alert("Tệp không đúng định dạng ngân hàng câu hỏi SCHOOL QUEST.");}
+    finally{event.target.value="";}
+  };
+  reader.readAsText(file);
 }
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
+restoreAdminSession();
 </script>
 </body>
 </html>
